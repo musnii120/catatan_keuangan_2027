@@ -41,7 +41,7 @@ $("cancel").onclick=reset;
 $("save").onclick=()=>{const t=$("type").value,x={id:edit||Date.now(),type:t,n:num($("n").value),sub:SUB[t]?$("sub").value:"",acc:$("acc").value,to:t==="Pindah"?$("to").value:"",kep:$("sub").value==="Makan & jajan"?num($("kep").value):0,person:/utang/.test(t)?$("person").value.trim():"",d:$("d").value,note:$("note").value.trim()};
 const err=!(x.n>0)?"Isi nominal.":SUB[t]&&!x.sub?"Pilih subkategori.":x.kep<0||x.kep>x.n?"Bagian keponakan melebihi total.":x.to===x.acc?"Akun tujuan harus beda.":/utang/.test(t)&&!x.person?"Isi nama.":!x.acc?"Pilih akun.":!x.d?"Isi tanggal.":"";
 if(err){$("msg").textContent=err;return}
-const sebelum=db.tx.slice();db.tx=db.tx.filter(y=>y.id!==x.id).concat(x);if(kunci&&x.sub&&x.type==="Keluar")db.kata[kunci]=x.sub;
+const sebelum=db.tx.slice(),cid=db.tx.find(y=>y.id===x.id)?.cid;if(cid)x.cid=cid;db.tx=db.tx.filter(y=>y.id!==x.id).concat(x);if(kunci&&x.sub&&x.type==="Keluar")db.kata[kunci]=x.sub;
 if(!store()){db.tx=sebelum;return}$("bulan").value=x.d.slice(0,7);reset();$("msg").textContent="Tersimpan: "+rp(x.n);draw()};
 function draw(){const s={};ACC.forEach(a=>s[a]=db.awal[a]||0);db.tx.forEach(x=>{if(x.type==="Pindah"){s[x.acc]-=x.n;s[x.to]+=x.n}else s[x.acc]+=TYPE[x.type]*x.n});
 const row=(a,b)=>{const r=document.createElement("div");r.className="r";r.append(a,b);return r},el=(t,c)=>{const e=document.createElement(t);e.textContent=c;return e};
@@ -60,4 +60,4 @@ function isiAwal(){$("awal").replaceChildren(...ACC.map(a=>{const l=document.cre
 isiAwal();
 $("bulan").value=today().slice(0,7);reset();draw();
 navigator.storage?.persist?.();navigator.serviceWorker?.register("sw.js");
-</script><script src="kelola.js"></script><script src="budget.js"></script></body></html>
+</script><script src="kelola.js"></script><script src="budget.js"></script><script src="utang.js"></script></body></html>
