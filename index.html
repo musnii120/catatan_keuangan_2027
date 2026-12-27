@@ -7,16 +7,19 @@ button.p{background:#0b6b57;color:#fff;font-weight:700}button.s{width:auto;paddi
 .r{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #dbe7e2;padding:6px 0}small{display:block;color:#4f6a62}[hidden]{display:none}</style></head><body>
 <section><h2>Input cepat</h2><input id="q" placeholder="rokok 30k kemarin" autocomplete="off"><small>Cek isian di bawah, lalu Simpan.</small></section>
 <section><h2 id="judul">Catat</h2>
-<select id="type"></select><input id="n" type="number" inputmode="numeric" placeholder="Nominal"><select id="sub"></select>
-<input id="kep" type="number" inputmode="numeric" placeholder="Untuk keponakan (opsional)">
+<select id="type"></select><input id="n" class="rp" type="text" inputmode="numeric" placeholder="Nominal"><select id="sub"></select>
+<input id="kep" class="rp" type="text" inputmode="numeric" placeholder="Untuk keponakan (opsional)">
 <select id="acc"></select><select id="to"></select><input id="person" placeholder="Nama orang / pemberi pinjaman">
 <input id="d" type="date"><input id="note" placeholder="Rincian / catatan">
 <button class="p" id="save">Simpan</button><button id="cancel" hidden>Batal ubah</button><small id="msg" role="status"></small></section>
-<section><h2>Saldo</h2><div id="saldo"></div><button id="setawal">Atur saldo awal</button></section>
+<section><h2>Saldo</h2><div id="saldo"></div><details><summary>Atur saldo awal</summary><div id="awal"></div></details></section>
 <section><h2 id="hari">Riwayat</h2><input id="bulan" type="month"><div id="list"></div></section>
 <section><h2>Cadangan data</h2><small id="last"></small><button id="exp">Ekspor</button><small>Impor (mengganti semua data):</small><input id="imp" type="file" accept=".json"></section>
 <script src="parse.js"></script><script>
 const $=i=>document.getElementById(i),rp=n=>(n<0?"−":"")+"Rp"+Math.abs(n).toLocaleString("id-ID");
+const num=s=>Number(String(s).replace(/\D/g,"")),titik=s=>/\d/.test(s)?num(s).toLocaleString("id-ID"):"";
+const rapikan=()=>document.querySelectorAll(".rp").forEach(e=>e.value=titik(e.value));
+document.addEventListener("input",e=>{if(e.target.matches(".rp"))e.target.value=titik(e.target.value)});
 const ACC=["Tunai","Bank Wonosobo","BRI","Jago","ShopeePay"];
 const TYPE={Keluar:-1,Masuk:1,Pindah:0,"Terima utang":1,"Bayar utang":-1,"Beri piutang":-1,"Terima piutang":1};
 const SUB={Keluar:["Makan & jajan","Rokok","BBM","Pulsa & internet","Perawatan diri","Sumbangan belanja","Keperluan rumah","Jajan keponakan","Usaha tani","Perbaikan rumah","Sedekah","Iuran sosial & pengajian","Kondangan & hadiah","Hari raya","Maulid & Saparan","Merti dusun","Belanja pribadi","Hiburan & langganan","Liburan","Pajak","Servis","Kesehatan","Pendidikan & buku","Admin & biaya"],Masuk:["Gaji & tunjangan","Pendapatan tambahan","Bengkok","Lain-lain"]};
@@ -31,12 +34,12 @@ $("sub").hidden=!SUB[t];$("to").hidden=t!=="Pindah";$("person").hidden=!/utang/.
 $("type").onchange=form;$("sub").onchange=form;
 let kunci="";
 $("q").oninput=()=>{const p=parse($("q").value,db.kata,today());kunci=p.kunci;$("type").value=p.type;form();$("sub").value=p.sub;form();
-$("n").value=p.n||"";$("kep").value=p.kep||"";$("acc").value=p.acc;$("d").value=p.d;$("note").value=p.note};
+$("n").value=p.n||"";$("kep").value=p.kep||"";$("acc").value=p.acc;$("d").value=p.d;$("note").value=p.note;rapikan()};
 $("q").onkeydown=e=>{if(e.key==="Enter")$("save").click()};
 function reset(){edit=null;["q","n","kep","note","person"].forEach(i=>$(i).value="");$("type").value="Keluar";$("sub").value="";form();$("acc").value="Tunai";$("d").value=today();$("cancel").hidden=true;$("judul").textContent="Catat";kunci=""}
 $("cancel").onclick=reset;
-$("save").onclick=()=>{const t=$("type").value,x={id:edit||Date.now(),type:t,n:Math.round(+$("n").value),sub:SUB[t]?$("sub").value:"",acc:$("acc").value,to:t==="Pindah"?$("to").value:"",kep:$("sub").value==="Makan & jajan"?+$("kep").value||0:0,person:/utang/.test(t)?$("person").value.trim():"",d:$("d").value,note:$("note").value.trim()};
-const err=!(x.n>0)?"Isi nominal.":SUB[t]&&!x.sub?"Pilih subkategori.":x.kep<0||x.kep>x.n?"Bagian keponakan melebihi total.":x.to===x.acc?"Akun tujuan harus beda.":/utang/.test(t)&&!x.person?"Isi nama.":!x.d?"Isi tanggal.":"";
+$("save").onclick=()=>{const t=$("type").value,x={id:edit||Date.now(),type:t,n:num($("n").value),sub:SUB[t]?$("sub").value:"",acc:$("acc").value,to:t==="Pindah"?$("to").value:"",kep:$("sub").value==="Makan & jajan"?num($("kep").value):0,person:/utang/.test(t)?$("person").value.trim():"",d:$("d").value,note:$("note").value.trim()};
+const err=!(x.n>0)?"Isi nominal.":SUB[t]&&!x.sub?"Pilih subkategori.":x.kep<0||x.kep>x.n?"Bagian keponakan melebihi total.":x.to===x.acc?"Akun tujuan harus beda.":/utang/.test(t)&&!x.person?"Isi nama.":!x.acc?"Pilih akun.":!x.d?"Isi tanggal.":"";
 if(err){$("msg").textContent=err;return}
 const sebelum=db.tx.slice();db.tx=db.tx.filter(y=>y.id!==x.id).concat(x);if(kunci&&x.sub&&x.type==="Keluar")db.kata[kunci]=x.sub;
 if(!store()){db.tx=sebelum;return}$("bulan").value=x.d.slice(0,7);reset();$("msg").textContent="Tersimpan: "+rp(x.n);draw()};
@@ -47,13 +50,14 @@ $("hari").textContent="Riwayat · keluar hari ini "+rp(db.tx.filter(x=>x.d===tod
 $("list").replaceChildren(...db.tx.filter(x=>x.d.startsWith($("bulan").value)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).map(x=>{
 const a=el("span",(x.sub||x.type)+" "+rp(x.n));a.append(el("small",[x.d,x.type,x.acc+(x.to?" → "+x.to:""),x.kep?"keponakan "+rp(x.kep):"",x.person,x.note].filter(Boolean).join(" · ")));
 const g=el("span",""),u=el("button","Ubah"),h=el("button","Hapus");u.className=h.className="s";
-u.onclick=()=>{reset();edit=x.id;$("type").value=x.type;form();$("sub").value=x.sub;form();["n","acc","person","d","note"].forEach(k=>$(k).value=x[k]);if(x.to)$("to").value=x.to;$("kep").value=x.kep||"";$("cancel").hidden=false;$("judul").textContent="Ubah catatan";$("judul").scrollIntoView()};
+u.onclick=()=>{reset();edit=x.id;$("type").value=x.type;form();$("sub").value=x.sub;form();["n","acc","person","d","note"].forEach(k=>$(k).value=x[k]);if(x.to)$("to").value=x.to;$("kep").value=x.kep||"";rapikan();$("cancel").hidden=false;$("judul").textContent="Ubah catatan";$("judul").scrollIntoView()};
 h.onclick=()=>{if(confirm("Hapus catatan ini?")){db.tx=db.tx.filter(y=>y!==x);store();draw()}};g.append(u,h);return row(a,g)}));
 $("last").textContent="Ekspor terakhir: "+(db.last||"belum pernah")}
-$("setawal").onclick=()=>{for(const a of ACC){const v=prompt("Saldo awal "+a+" (angka saja)",db.awal[a]||0);if(v===null)break;const n=Number(v.replace(/\D/g,""));db.awal[a]=n}store();draw()};
 $("bulan").onchange=draw;
 $("exp").onclick=()=>{db.last=today();store();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="cadangan-catatanku-"+today()+".json";a.click();draw()};
-$("imp").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.v!==1||!Array.isArray(x.tx))throw 0;if(confirm("Ganti semua data dengan "+x.tx.length+" catatan dari cadangan?")){db=x;rusak=false;store();draw()}}catch(_){alert("File cadangan tidak valid.")}e.target.value=""};
+$("imp").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.v!==1||!Array.isArray(x.tx))throw 0;if(confirm("Ganti semua data dengan "+x.tx.length+" catatan dari cadangan?")){db=x;rusak=false;store();isiAwal();draw()}}catch(_){alert("File cadangan tidak valid.")}e.target.value=""};
+function isiAwal(){$("awal").replaceChildren(...ACC.map(a=>{const l=document.createElement("label"),i=document.createElement("input");l.textContent=a;i.className="rp";i.inputMode="numeric";i.value=titik(String(db.awal[a]||""));i.onchange=()=>{db.awal[a]=num(i.value);store();draw()};l.append(i);return l}))}
+isiAwal();
 $("bulan").value=today().slice(0,7);reset();draw();
 navigator.storage?.persist?.();navigator.serviceWorker?.register("sw.js");
-</script></body></html>
+</script><script src="kelola.js"></script><script src="budget.js"></script></body></html>
