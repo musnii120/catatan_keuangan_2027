@@ -21,7 +21,7 @@ const isi=()=>({Rekening:db.acc,"Subkategori pengeluaran":SUB.Keluar,"Kategori p
 const ada=n=>[...db.acc,...db.kat.Masuk,...SUB.Keluar,...Object.keys(db.kat.Keluar),"Cicilan"].some(x=>x.toLowerCase()===n.toLowerCase());
 function selesai(pesan){store();sinkron();$("ket").textContent=pesan;draw();form()}
 function ganti(lama,baru){const j=jenis(),sw=a=>a.map(x=>x===lama?baru:x);
-if(j==="Rekening"){db.acc=sw(db.acc);db.tx.forEach(x=>{if(x.acc===lama)x.acc=baru;if(x.to===lama)x.to=baru});if(lama in db.awal){db.awal[baru]=db.awal[lama];delete db.awal[lama]}return}
+if(j==="Rekening"){db.acc=sw(db.acc);db.tx.forEach(x=>{if(x.acc===lama)x.acc=baru;if(x.to===lama)x.to=baru});(db.tujuan||[]).forEach(g=>{if(g.akun===lama)g.akun=baru});for(const p of[db.rencanaTabung,db.awalTabung])for(const y in p||{})if(p[y][lama]){p[y][baru]=p[y][lama];delete p[y][lama]}for(const p of[db.jenis,db.naik])if(p&&lama in p){p[baru]=p[lama];delete p[lama]}if(lama in db.awal){db.awal[baru]=db.awal[lama];delete db.awal[lama]}return}
 if(j==="Kategori pengeluaran"){db.kat.Keluar=Object.fromEntries(Object.entries(db.kat.Keluar).map(([k,v])=>[k===lama?baru:k,v]));return}
 if(j==="Kategori pemasukan")db.kat.Masuk=sw(db.kat.Masuk);else for(const k in db.kat.Keluar)db.kat.Keluar[k]=sw(db.kat.Keluar[k]);
 db.tx.forEach(x=>{if(x.sub===lama)x.sub=baru});

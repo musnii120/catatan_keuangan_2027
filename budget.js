@@ -11,7 +11,7 @@ $("exp").closest("section").before(box);
 $("mulai").replaceChildren(...Array.from({length:12},(_,i)=>new Option(new Date(2027,i).toLocaleString("id-ID",{month:"long"}),i)));
 const hariBulan=(y,m)=>new Date(y,+m+1,0).getDate();
 const plan=(y,src="plan")=>((db[src]??={})[y]??={});
-const cocok=(x,pos)=>pos==="Cicilan"?x.type==="Bayar utang"||!!x.cid&&x.type==="Keluar":x.cid?false:H[pos]?x.type==="Keluar"&&H[pos].includes(x.sub):x.sub===pos;
+const cocok=(x,pos)=>pos==="Cicilan"?x.type==="Bayar utang"&&!x.lid||!!x.cid&&x.type==="Keluar":x.cid?false:H[pos]?x.type==="Keluar"&&H[pos].includes(x.sub):x.sub===pos;
 const pakaiJumlah=(pos,awalan)=>db.tx.filter(x=>cocok(x,pos)&&x.d.startsWith(awalan)).reduce((t,x)=>t+x.n,0);
 let buka="";
 $("mulai").value=String(+today().slice(0,4)<2027?0:+today().slice(5,7)-1);

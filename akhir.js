@@ -9,7 +9,7 @@ const delta=(x,a)=>x.type==="Pindah"?(x.to===a?x.n:0)-(x.acc===a?x.n:0):x.acc===
 const saldo=(a,sampai="9999")=>db.tx.filter(x=>x.d<sampai).reduce((t,x)=>t+delta(x,a),db.awal[a]||0);
 const jumlah=a=>a.reduce((t,x)=>t+x.n,0),geser=n=>{const t=new Date(today()+"T00:00:00Z");t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)};
 function beranda(){const y=today().slice(0,4),m=+today().slice(5,7)-1,bl=today().slice(0,7),hr=["Rokok","Jajan (termasuk keponakan)"],peringatan=[];
-const pos=Object.entries(db.plan?.[y]||{}).filter(([p,a])=>a[m]&&!hr.includes(p)&&!SUB.Masuk.includes(p)).map(([p,a])=>{const pakai=jumlah(db.tx.filter(x=>x.d.startsWith(bl)&&(p==="Cicilan"?x.type==="Bayar utang"||x.cid&&x.type==="Keluar":!x.cid&&x.sub===p)));return{p,a:a[m],pakai,r:pakai/a[m]}}).filter(x=>x.r>=.8).sort((a,b)=>b.r-a.r);
+const pos=Object.entries(db.plan?.[y]||{}).filter(([p,a])=>a[m]&&!hr.includes(p)&&!SUB.Masuk.includes(p)).map(([p,a])=>{const pakai=jumlah(db.tx.filter(x=>x.d.startsWith(bl)&&(p==="Cicilan"?x.type==="Bayar utang"&&!x.lid||x.cid&&x.type==="Keluar":!x.cid&&x.sub===p)));return{p,a:a[m],pakai,r:pakai/a[m]}}).filter(x=>x.r>=.8).sort((a,b)=>b.r-a.r);
 $("pb").replaceChildren(...(pos.length?pos.map(x=>baris(x.p,rp(x.a-x.pakai),"terpakai "+rp(x.pakai)+" dari "+rp(x.a),x.r>1?"#b3362b":x.r>=.8?"#a86b00":"")):[el("small","Tidak ada pos yang terpakai 80% ke atas.")]));
 pos.filter(x=>x.r>=.8&&x.p!=="Cicilan").slice(0,3).forEach(x=>peringatan.push(x.p+(x.r>1?" sudah melewati anggaran. Tahan dulu atau geser dari pos lain.":" sudah "+Math.round(x.r*100)+"% terpakai.")));
 const kel=db.tx.filter(x=>x.type==="Keluar"),m1=jumlah(kel.filter(x=>x.d>geser(7)&&x.d<=today())),m2=jumlah(kel.filter(x=>x.d>geser(14)&&x.d<=geser(7)));
