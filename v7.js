@@ -11,12 +11,15 @@ const ls=sek(`<h2>Jasa</h2><div id="ld"></div><details><summary>Tambah pelanggan
 const rl=sek(`<h2>Rencana dan realisasi</h2><div id="rr" style="overflow-x:auto"></div><h2>Utang-piutang periode ini</h2><div id="ru"></div><h2>Evaluasi bulan ini</h2><textarea id="ev" rows="3" style="width:100%" placeholder="Catatan dan rencana bulan depan"></textarea><button id="ub">Ubah anggaran</button>`);
 const hapus=sek(`<h2>Data</h2><button id="hs">Hapus semua transaksi</button>`);
 const tabung=di("tg"),lap=di("li"),hariS=document.body.firstElementChild;
-const HAL={Beranda:[hariS,di("saldo"),di("pb"),di("sr")],Catat:[di("q"),di("save"),di("list")],Utang:[ls,di("udaftar")],Laporan:[lap,rl,di("tbl")],Pengaturan:[di("rencana"),di("tbr"),awal,di("daftar"),jr,kk,di("exp"),hapus]};
+const HAL={Beranda:[hariS,di("saldo"),di("pb"),di("sr")],Catat:[di("q"),di("save"),di("list")],Utang:[ls,di("udaftar")],Laporan:[lap,rl],Pengaturan:[di("rencana"),di("tbr"),awal,di("daftar"),jr,kk,di("exp"),hapus]};
 const semuaSek=()=>[hariS,...document.querySelectorAll("section")].filter(Boolean);
 const nav=el("nav","",{style:"position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e1d19"});
 let kini="Beranda";
 function buka(n){kini=n;semuaSek().forEach(s=>s.hidden=!HAL[n].includes(s));[...nav.children].forEach(b=>b.className=b.textContent===n?"p":"");window.scrollTo(0,0)}
 for(const n of[$("lihat").previousElementSibling,$("lihat"),$("tabel")])if(n)n.hidden=true;
+const data=di("exp");data.append($("hs"));data.querySelector("h2").textContent="Cadangan & hapus data";
+HAL.Pengaturan=[di("rencana"),di("tbr"),awal,di("daftar"),jr,kk,data];
+for(const s of HAL.Pengaturan){const h=s.querySelector("h2");if(h&&s.firstElementChild===h){const d=el("details"),sm=el("summary");sm.append(el("b",h.textContent));h.remove();d.append(sm,...s.children);s.append(d)}document.body.append(s)}
 Object.keys(HAL).forEach(n=>{const b=btn(n,()=>buka(n),"");b.style.cssText="font-size:12px;padding:12px 0;margin:0";nav.append(b)});document.body.append(nav);
 $("ub").onclick=()=>buka("Pengaturan");
 const LABEL={"Terima utang":"Saya meminjam","Bayar utang":"Saya bayar utang","Beri piutang":"Saya nalangi / meminjami","Terima piutang":"Saya dibayar"};
@@ -63,6 +66,7 @@ const real=p=>jml(tx.filter(x=>p==="Cicilan"?x.type==="Bayar utang"&&!x.lid&&!St
 const tabel=el("table","",{style:"width:100%;font-size:12px;text-align:right"}),tr=c=>{const r=el("tr");c.forEach((v,i)=>r.append(el("td",v,{style:i?"":"text-align:left"})));tabel.append(r)};
 const pos=[...new Set([...SUB.Masuk,JJ,...SUB.Keluar.filter(s=>!grupJajan.includes(s)),"Cicilan"])];
 if(j!=="Harian"){for(const[judul,daftar]of[["Pendapatan",SUB.Masuk],["Belanja",pos.filter(p=>!SUB.Masuk.includes(p))]]){tr([judul,"Awal","Akhir","Nyata"]);const tot=[0,0,0];for(const p of daftar){const v=[awalP(p),akhirP(p),real(p)];v.forEach((n,i)=>tot[i]+=n);if(v.some(Boolean))tr([p,...v.map(n=>n.toLocaleString("id-ID"))])}tr(["Total",...tot.map(n=>n.toLocaleString("id-ID"))])}}
+if(j!=="Harian"&&(db.tujuan||[]).length){tr(["Tabungan","Awal","Akhir","Nyata"]);const tot=[0,0,0];for(const g of db.tujuan){const n=src=>{const a=db[src]?.[y]?.[g.akun];return!a?0:j==="Tahunan"?a.reduce((s,v)=>s+v,0):a[m]},v=[n("awalTabung"),n("rencanaTabung"),jml(tx.filter(x=>x.type==="Pindah").map(x=>({n:delta(x,g.akun)})))];v.forEach((n,i)=>tot[i]+=n);tr([g.nama,...v.map(n=>n.toLocaleString("id-ID"))])}tr(["Total",...tot.map(n=>n.toLocaleString("id-ID"))])}
 $("rr").replaceChildren(j==="Harian"?el("small","Pilih Bulanan atau Tahunan."):tabel);
 const lalu=db.tx.filter(x=>x.d<awalan),out=[];
 for(const[nama,tambah,kurang,jenisLama]of[["Utang","Terima utang","Bayar utang","utang"],["Piutang","Beri piutang","Terima piutang","piutang"]]){const a=jml(lalu.filter(x=>x.type===tambah))-jml(lalu.filter(x=>x.type===kurang)),lama=jml((db.lama||[]).filter(l=>l.jenis===jenisLama)),cic=jenisLama==="utang"?(db.cicilan||[]).reduce((s,c)=>s+c.pokok-Math.round(c.pokok/c.tenor)*c.sudah-(db.tx.some(x=>x.cid===c.id&&x.type==="Terima utang")?c.pokok:0),0):0;

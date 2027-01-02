@@ -32,10 +32,10 @@ judul("Pengeluaran");out.push(el("small","Jatah harian"));Object.keys(H).forEach
 const h=Object.values(H).flat();for(const[k,a]of Object.entries(db.kat.Keluar)){const s=a.filter(x=>!h.includes(x));if(s.length){out.push(el("small",k));s.forEach(baris)}}
 out.push(el("small","Utang"));baris("Cicilan");
 const masuk=SUB.Masuk.reduce((t,p)=>t+isi(p),0),keluar=[...Object.keys(H),...SUB.Keluar.filter(x=>!h.includes(x)),"Cicilan"].reduce((t,p)=>t+isi(p),0);
-for(const[a,v]of[["Total pemasukan",masuk],["Total pengeluaran",keluar],["Selisih",masuk-keluar]]){const r=el("div","",{className:"r"}),n=el("b",rp(v));if(v<0)n.style.color="#b3362b";r.append(el("span",a),n);out.push(r)}
+for(const[a,v]of(()=>{const t=(db.tujuan||[]).map(g=>[g.nama,db.rencanaTabung?.[y]?.[g.akun]?.[m]||0]),tab=t.reduce((s,x)=>s+x[1],0);judul("Tabungan");out.push(el("small","Diubah di menu Tabungan"));t.forEach(([n,v])=>{const r=el("div","",{className:"r"});r.append(el("span",n),el("b",rp(v)));out.push(r)});return[["Total pemasukan",masuk],["Total pengeluaran",keluar],["Total tabungan",tab],["Belum dialokasikan",masuk-keluar-tab]]})()){const r=el("div","",{className:"r"}),n=el("b",rp(v));if(v<0)n.style.color="#b3362b";r.append(el("span",a),n);out.push(r)}
 $("rencana").replaceChildren(...out)}
 $("kunciawal").onclick=()=>{const y=$("th").value;if(db.awalPlan?.[y]){$("info").textContent="Anggaran awal "+y+" sudah dikunci.";return}
-if(confirm("Kunci angka saat ini sebagai anggaran awal "+y+"?")){(db.awalPlan??={})[y]=structuredClone(plan(y));store();draw()}};
+if(confirm("Kunci angka saat ini sebagai anggaran awal "+y+"?")){(db.awalPlan??={})[y]=structuredClone(plan(y));(db.awalTabung??={})[y]=structuredClone(db.rencanaTabung?.[y]||{});store();draw()}};
 $("th").onchange=$("mulai").onchange=$("lihat").onchange=()=>draw();
 function harian(){const t=today(),y=t.slice(0,4),m=+t.slice(5,7)-1,d=+t.slice(8);
 hari.replaceChildren(el("h2","Sisa jatah hari ini"),...Object.keys(H).map(pos=>{const total=db.plan?.[y]?.[pos]?.[m]||0,r=el("div","",{className:"r"});
