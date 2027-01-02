@@ -11,7 +11,7 @@ const ls=sek(`<h2>Jasa</h2><div id="ld"></div><details><summary>Tambah pelanggan
 const rl=sek(`<h2>Rencana dan realisasi</h2><div id="rr" style="overflow-x:auto"></div><h2>Utang-piutang periode ini</h2><div id="ru"></div><h2>Evaluasi bulan ini</h2><textarea id="ev" rows="3" style="width:100%" placeholder="Catatan dan rencana bulan depan"></textarea><button id="ub">Ubah anggaran</button>`);
 const hapus=sek(`<h2>Data</h2><button id="hs">Hapus semua transaksi</button>`);
 const tabung=di("tg"),lap=di("li"),hariS=document.body.firstElementChild;
-const HAL={Beranda:[hariS,di("saldo"),di("pb"),di("sr")],Catat:[di("q"),di("save"),di("list")],Utang:[ls,di("udaftar")],Laporan:[lap,rl,di("tbl")],Pengaturan:[di("rencana"),di("tbr"),awal,di("daftar"),jr,kk,tabung,di("exp"),hapus]};
+const HAL={Beranda:[hariS,di("saldo"),di("pb"),di("sr")],Catat:[di("q"),di("save"),di("list")],Utang:[ls,di("udaftar")],Laporan:[lap,rl,di("tbl")],Pengaturan:[di("rencana"),di("tbr"),awal,di("daftar"),jr,kk,di("exp"),hapus]};
 const semuaSek=()=>[hariS,...document.querySelectorAll("section")].filter(Boolean);
 const nav=el("nav","",{style:"position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e1d19"});
 let kini="Beranda";
