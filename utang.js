@@ -21,7 +21,7 @@ $("ringkas").textContent="Utang "+rp(utang)+" · Piutang "+rp(piutang);
 c.filter(x=>info(x).sisa).forEach(x=>{const i=info(x),b=el("button","Bayar",{className:"s"});b.onclick=()=>bayar(x);row("Cicilan "+x.nama,rp(i.sisa),i.kali+"/"+x.tenor+" dibayar · sisa bayar "+rp(Math.max(0,x.tenor-i.kali)*x.angsur)+(i.bulanIni?"":" · belum dibayar bulan ini"),b)});
 o.filter(x=>x.n).forEach(x=>{const u=x.jenis==="utang",b=el("button",u?"Bayar":"Terima",{className:"s"});
 b.onclick=()=>{reset();$("type").value=u?"Bayar utang":"Terima piutang";form();$("person").value=x.nama;$("n").value=titik(String(x.n));$("judul").scrollIntoView()};
-const lama=x.d&&(new Date(today())-new Date(x.d))/864e5>30;row((u?"Utang ke ":"Piutang ")+x.nama,rp(x.n),(x.d?"sejak "+x.d:"")+(lama&&!u?" · sudah lebih dari 1 bulan":""),b)});
+const lama=x.d&&(new Date(today())-new Date(x.d))/864e5>30;row((u?"Utang ke ":"Piutang ")+x.nama,rp(x.n),(x.d?"sejak "+x.d:"")+(lama&&!u?" · sudah lebih dari 1 bulan":""),b);if(!u){const h=el("button","Hangus",{className:"s"});h.onclick=()=>{if(!confirm("Jadikan "+rp(x.n)+" sebagai pengeluaran?"))return;const t={id:Date.now(),type:"Terima piutang",n:x.n,sub:"",acc:$("cakun").value,to:"",kep:0,person:x.nama,d:today(),note:"Piutang hangus"};db.tx.push(t,{...t,id:t.id+1,type:"Keluar",sub:"Admin & biaya",person:""});store();draw()};out.at(-1).append(h)}});
 const lunas=[...c.filter(x=>!info(x).sisa).map(x=>"Cicilan "+x.nama),...o.filter(x=>!x.n).map(x=>x.nama)];if(lunas.length)out.push(el("small","Lunas: "+lunas.join(", ")));
 $("udaftar").replaceChildren(...out)}
 $("csimpan").onclick=()=>{const c={id:"c"+Date.now(),nama:$("cn").value.trim(),pokok:num($("cp").value),angsur:num($("ca").value),tenor:num($("ct").value),sudah:num($("cs").value)};

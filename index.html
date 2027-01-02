@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Catatanku</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b6b57">
+<title>Catatanku</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0e1d19">
 <style>body{margin:0 auto;max-width:480px;padding:12px;font:16px system-ui;background:#eef4f1;color:#12332c}
 section{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}h2{font-size:16px;margin:0 0 8px}
 input,select,button{font:inherit;padding:10px;border:1px solid #c9dad4;border-radius:8px;box-sizing:border-box;width:100%;margin:3px 0;background:#fff;color:inherit}
@@ -41,7 +41,7 @@ $("cancel").onclick=reset;
 $("save").onclick=()=>{const t=$("type").value,x={id:edit||Date.now(),type:t,n:num($("n").value),sub:SUB[t]?$("sub").value:"",acc:$("acc").value,to:t==="Pindah"?$("to").value:"",kep:$("sub").value==="Makan & jajan"?num($("kep").value):0,person:/utang/.test(t)?$("person").value.trim():"",d:$("d").value,note:$("note").value.trim()};
 const err=!(x.n>0)?"Isi nominal.":SUB[t]&&!x.sub?"Pilih subkategori.":x.kep<0||x.kep>x.n?"Bagian keponakan melebihi total.":x.to===x.acc?"Akun tujuan harus beda.":/utang/.test(t)&&!x.person?"Isi nama.":!x.acc?"Pilih akun.":!x.d?"Isi tanggal.":"";
 if(err){$("msg").textContent=err;return}
-const sebelum=db.tx.slice(),cid=db.tx.find(y=>y.id===x.id)?.cid;if(cid)x.cid=cid;db.tx=db.tx.filter(y=>y.id!==x.id).concat(x);if(kunci&&x.sub&&x.type==="Keluar")db.kata[kunci]=x.sub;
+const sebelum=db.tx.slice(),asal=db.tx.find(y=>y.id===x.id);if(asal?.cid)x.cid=asal.cid;if(asal?.lid)x.lid=asal.lid;db.tx=db.tx.filter(y=>y.id!==x.id).concat(x);if(kunci&&x.sub&&x.type==="Keluar")db.kata[kunci]=x.sub;
 if(!store()){db.tx=sebelum;return}$("bulan").value=x.d.slice(0,7);reset();$("msg").textContent="Tersimpan: "+rp(x.n);draw()};
 function draw(){const s={};ACC.forEach(a=>s[a]=db.awal[a]||0);db.tx.forEach(x=>{if(x.type==="Pindah"){s[x.acc]-=x.n;s[x.to]+=x.n}else s[x.acc]+=TYPE[x.type]*x.n});
 const row=(a,b)=>{const r=document.createElement("div");r.className="r";r.append(a,b);return r},el=(t,c)=>{const e=document.createElement(t);e.textContent=c;return e};
@@ -60,4 +60,4 @@ function isiAwal(){$("awal").replaceChildren(...ACC.map(a=>{const l=document.cre
 isiAwal();
 $("bulan").value=today().slice(0,7);reset();draw();
 navigator.storage?.persist?.();navigator.serviceWorker?.register("sw.js");
-</script><script src="kelola.js"></script><script src="budget.js"></script><script src="utang.js"></script><script src="akhir.js"></script></body></html>
+</script><script src="kelola.js"></script><script src="budget.js"></script><script src="utang.js"></script><script src="akhir.js"></script><script src="v7.js"></script></body></html>
